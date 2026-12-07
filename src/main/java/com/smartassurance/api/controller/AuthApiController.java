@@ -46,8 +46,10 @@ public class AuthApiController {
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         Optional<Utilisateur> userOpt = utilisateurRepository.findByUsername(request.getUsername());
 
-        // ⬇️ MODIFICATION ICI : Comparaison directe sans hachage
-        if (userOpt.isPresent()) {
+        // ⬇️ C'est la ligne d'origine (avec le hachage BCrypt)
+        if (userOpt.isPresent() && passwordEncoder.matches(request.getPassword(), userOpt.get().getPassword())) {
+            Utilisateur user = userOpt.get();
+
             // Vérification si le compte est actif
             if (!user.isActif()) {
                 return ResponseEntity.status(403).body("Votre compte a été désactivé. Veuillez contacter l'administrateur.");
@@ -69,22 +71,17 @@ public class AuthApiController {
             return ResponseEntity.badRequest().body("Ce nom d'utilisateur existe déjà.");
         }
 
-        // 1. Créer le profil Client
         Client client = new Client();
         client.setNom(request.getNom());
         client.setEmail(request.getEmail());
         client.setTelephone(request.getTelephone());
-
-        // On utilise le type envoyé, sinon PHYSIQUE par défaut
         client.setType(request.getType() != null ? request.getType() : TypeClient.PHYSIQUE);
-
         client.setDateCreation(LocalDate.now());
         clientRepository.save(client);
 
-        // 2. Créer l'Utilisateur lié au Client
         Utilisateur user = new Utilisateur();
         user.setUsername(request.getUsername());
-        user.setPassword(passwordEncoder.encode(request.getPassword())); // Garde le hachage pour l'inscription
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setEmail(request.getEmail());
         user.setRole(Role.CLIENT);
         user.setClient(client);
@@ -129,7 +126,6 @@ public class AuthApiController {
         }
     }
 
-    // MODIFICATION ICI : Désactivation au lieu de suppression
     @DeleteMapping("/utilisateurs/{id}")
     @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> deleteUtilisateur(@PathVariable Long id) {
@@ -137,12 +133,9 @@ public class AuthApiController {
         if (opt.isEmpty()) return ResponseEntity.notFound().build();
 
         Utilisateur user = opt.get();
-
-        // 1. Désactiver le compte
         user.setActif(false);
         utilisateurRepository.save(user);
 
-        // 2. Rejeter automatiquement les demandes en attente
         if (user.getClient() != null) {
             List<DemandeRemboursement> demandes = demandeRepository.findByClientId(user.getClient().getId());
             for (DemandeRemboursement d : demandes) {

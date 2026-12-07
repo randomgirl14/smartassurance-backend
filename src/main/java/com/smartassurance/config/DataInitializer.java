@@ -37,7 +37,7 @@ public class DataInitializer {
             if (userRepository.findByUsername("gestionnaire").isEmpty()) {
                 Utilisateur gestion = new Utilisateur();
                 gestion.setUsername("gestionnaire");
-                gestion.setPassword(passwordEncoder.encode("{noop}gestion123"));
+                gestion.setPassword(passwordEncoder.encode("gestion123"));
                 gestion.setEmail("gestion@smartassurance.ma");
                 gestion.setRole(Role.GESTIONNAIRE);
                 gestion.setActif(true);
@@ -47,7 +47,6 @@ public class DataInitializer {
 
             // Création du Client si inexistant
             if (userRepository.findByUsername("client").isEmpty()) {
-                // On cherche ou crée un client
                 Client client = clientRepository.findByNom("Mohamed Alami").orElseGet(() -> {
                     Client c = new Client();
                     c.setNom("Mohamed Alami");
