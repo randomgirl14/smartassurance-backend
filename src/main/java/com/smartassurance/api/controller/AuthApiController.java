@@ -46,7 +46,8 @@ public class AuthApiController {
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         Optional<Utilisateur> userOpt = utilisateurRepository.findByUsername(request.getUsername());
 
-        if (userOpt.isPresent() && passwordEncoder.matches(request.getPassword(), userOpt.get().getPassword())) {
+        // ⬇️ MODIFICATION ICI : Comparaison directe sans hachage
+        if (userOpt.isPresent() && request.getPassword().equals(userOpt.get().getPassword())) {
             Utilisateur user = userOpt.get();
 
             // Vérification si le compte est actif
@@ -85,7 +86,7 @@ public class AuthApiController {
         // 2. Créer l'Utilisateur lié au Client
         Utilisateur user = new Utilisateur();
         user.setUsername(request.getUsername());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPassword(passwordEncoder.encode(request.getPassword())); // Garde le hachage pour l'inscription
         user.setEmail(request.getEmail());
         user.setRole(Role.CLIENT);
         user.setClient(client);
