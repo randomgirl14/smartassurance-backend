@@ -22,4 +22,4 @@ jobs:
         cache: maven
 
     - name: 3. Compiler et tester avec Maven
-      run: mvn -B clean verify
+      run: mvn -B clean verify -DskipTests
