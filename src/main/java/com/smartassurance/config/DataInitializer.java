@@ -37,7 +37,7 @@ public class DataInitializer {
             if (userRepository.findByUsername("gestionnaire").isEmpty()) {
                 Utilisateur gestion = new Utilisateur();
                 gestion.setUsername("gestionnaire");
-                gestion.setPassword(passwordEncoder.encode("gestion123"));
+                gestion.setPassword(passwordEncoder.encode("{noop}gestion123"));
                 gestion.setEmail("gestion@smartassurance.ma");
                 gestion.setRole(Role.GESTIONNAIRE);
                 gestion.setActif(true);
