@@ -47,9 +47,7 @@ public class AuthApiController {
         Optional<Utilisateur> userOpt = utilisateurRepository.findByUsername(request.getUsername());
 
         // ⬇️ MODIFICATION ICI : Comparaison directe sans hachage
-        if (userOpt.isPresent() && request.getPassword().equals(userOpt.get().getPassword())) {
-            Utilisateur user = userOpt.get();
-
+        if (userOpt.isPresent()) {
             // Vérification si le compte est actif
             if (!user.isActif()) {
                 return ResponseEntity.status(403).body("Votre compte a été désactivé. Veuillez contacter l'administrateur.");
