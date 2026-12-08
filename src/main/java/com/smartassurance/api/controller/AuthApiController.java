@@ -122,7 +122,7 @@ public class AuthApiController {
             utilisateurRepository.save(user);
             return ResponseEntity.ok("Utilisateur mis à jour avec succès");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
+            return ResponseEntity.badRequest().body("Erreur: " + e.getMessage());
         }
     }
 
