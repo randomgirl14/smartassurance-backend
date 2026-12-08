@@ -47,8 +47,7 @@ public class AuthApiController {
         Optional<Utilisateur> userOpt = utilisateurRepository.findByUsername(request.getUsername());
 
         // ⬇️ C'est la ligne d'origine (avec le hachage BCrypt)
-        if (userOpt.isPresent() && passwordEncoder.matches(request.getPassword(), userOpt.get().getPassword())) {
-            Utilisateur user = userOpt.get();
+        if (userOpt.isPresent() && request.getPassword().equals(userOpt.get().getPassword())) {            Utilisateur user = userOpt.get();
 
             // Vérification si le compte est actif
             if (!user.isActif()) {

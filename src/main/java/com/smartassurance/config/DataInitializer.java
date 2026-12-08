@@ -25,7 +25,8 @@ public class DataInitializer {
             if (userRepository.findByUsername("admin").isEmpty()) {
                 Utilisateur admin = new Utilisateur();
                 admin.setUsername("admin");
-                admin.setPassword(passwordEncoder.encode("admin123"));
+                // On force le mot de passe en clair avec {noop}
+                admin.setPassword("{noop}admin123");
                 admin.setEmail("admin@smartassurance.ma");
                 admin.setRole(Role.ADMIN);
                 admin.setActif(true);
@@ -37,7 +38,8 @@ public class DataInitializer {
             if (userRepository.findByUsername("gestionnaire").isEmpty()) {
                 Utilisateur gestion = new Utilisateur();
                 gestion.setUsername("gestionnaire");
-                gestion.setPassword(passwordEncoder.encode("gestion123"));
+                // On force le mot de passe en clair avec {noop}
+                gestion.setPassword("{noop}gestion123");
                 gestion.setEmail("gestion@smartassurance.ma");
                 gestion.setRole(Role.GESTIONNAIRE);
                 gestion.setActif(true);
@@ -59,7 +61,7 @@ public class DataInitializer {
 
                 Utilisateur clientUser = new Utilisateur();
                 clientUser.setUsername("client");
-                clientUser.setPassword(passwordEncoder.encode("client123"));
+                clientUser.setPassword("{noop}client123");
                 clientUser.setEmail("client@smartassurance.ma");
                 clientUser.setRole(Role.CLIENT);
                 clientUser.setClient(client);
